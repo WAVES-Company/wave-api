@@ -9,7 +9,7 @@
 
 A secure bridge between WAVE and external AI assistants.
 
-[API Specification](./openapi.yaml) · [Website](https://waves-company.github.io/wave-connect-api/)
+[API Specification](./openapi.yaml) · [Website](https://waves-company.github.io/wave-api/)
 
 ---
 
@@ -51,9 +51,9 @@ The WAVE application must be open and active to process incoming commands.
 
 ## Links
 
-- [WAVE Connect Website](https://waves-company.github.io/wave-connect-api/)
+- [WAVE Connect Website](https://waves-company.github.io/wave-api/)
 - [OpenAPI Specification](./openapi.yaml)
-- [WAVE on GitHub](https://github.com/WAVES-Company)
+- [WAVE on GitHub](https://github.com/WAVES-Company/wave-api)
 
 ---
 
