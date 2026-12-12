@@ -1,0 +1,457 @@
+
+openapi: 3.1.0
+
+info:
+  title: WAVE Connect API
+  version: 1.0.0
+  description: |
+    API for connecting external AI assistants to WAVE.
+    Allows authorized AI clients to read and manage goals,
+    tasks, planner events and statistics.
+
+servers:
+  - url: https://qlfmtvlfkpzgjjnkfjjt.supabase.co/functions/v1/wave-connect
+    description: WAVE Connect Edge Function
+
+security:
+  - WaveApiKey: []
+
+paths:
+  /:
+    post:
+      operationId: waveConnect
+      summary: Execute a WAVE action
+      description: |
+        Executes one action or a batch of actions in WAVE.
+
+        The WAVE application must be open and active to process commands.
+        Use IDs returned by read actions when editing or deleting records.
+
+        Dates accept ISO 8601 or DD.MM.YYYY.
+        Times use HH:mm.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/GetGoals'
+                - $ref: '#/components/schemas/GetMoneyGoals'
+                - $ref: '#/components/schemas/GetTasks'
+                - $ref: '#/components/schemas/GetPlannerTasks'
+                - $ref: '#/components/schemas/GetStats'
+                - $ref: '#/components/schemas/CreateGoal'
+                - $ref: '#/components/schemas/EditGoal'
+                - $ref: '#/components/schemas/DeleteGoal'
+                - $ref: '#/components/schemas/PinGoal'
+                - $ref: '#/components/schemas/CreateMoneyGoal'
+                - $ref: '#/components/schemas/EditMoneyGoal'
+                - $ref: '#/components/schemas/DeleteMoneyGoal'
+                - $ref: '#/components/schemas/CreateTask'
+                - $ref: '#/components/schemas/EditTask'
+                - $ref: '#/components/schemas/ToggleTaskCompletion'
+                - $ref: '#/components/schemas/DeleteTask'
+                - $ref: '#/components/schemas/CreatePlannerTask'
+                - $ref: '#/components/schemas/EditPlannerTask'
+                - $ref: '#/components/schemas/DuplicatePlannerTask'
+                - $ref: '#/components/schemas/TogglePlannerTaskCompletion'
+                - $ref: '#/components/schemas/DeletePlannerTask'
+                - $ref: '#/components/schemas/BatchActions'
+      responses:
+        '200':
+          description: Request processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '207':
+          description: Batch or partial action results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '400':
+          description: Invalid request or action
+        '401':
+          description: Invalid or revoked API key
+        '403':
+          description: Permission denied
+        '500':
+          description: Internal server error
+
+components:
+  securitySchemes:
+    WaveApiKey:
+      type: apiKey
+      in: header
+      name: x-wave-api-key
+
+  schemas:
+    ActionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        service:
+          type: string
+          example: WAVE Connect
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: true
+
+    Action:
+      type: object
+      properties:
+        action:
+          type: string
+        args:
+          type: object
+          additionalProperties: true
+      required: [action]
+
+    BatchActions:
+      type: object
+      properties:
+        actions:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/Action'
+      required: [actions]
+
+    GetGoals:
+      type: object
+      properties:
+        action:
+          const: get_goals
+        args:
+          type: object
+      required: [action]
+
+    GetMoneyGoals:
+      type: object
+      properties:
+        action:
+          const: get_money_goals
+        args:
+          type: object
+      required: [action]
+
+    GetTasks:
+      type: object
+      properties:
+        action:
+          const: get_tasks
+        args:
+          type: object
+      required: [action]
+
+    GetPlannerTasks:
+      type: object
+      properties:
+        action:
+          const: get_planner_tasks
+        args:
+          type: object
+      required: [action]
+
+    GetStats:
+      type: object
+      properties:
+        action:
+          const: get_stats
+        args:
+          type: object
+      required: [action]
+
+    CreateGoal:
+      type: object
+      properties:
+        action:
+          const: create_goal
+        args:
+          type: object
+          properties:
+            name:
+              type: string
+            emoji:
+              type: string
+            date:
+              type: string
+              description: Target date, ISO 8601 or DD.MM.YYYY
+      required: [action, args]
+
+    EditGoal:
+      type: object
+      properties:
+        action:
+          const: edit_goal
+        args:
+          type: object
+          properties:
+            goalId:
+              type: string
+            name:
+              type: string
+            emoji:
+              type: string
+            date:
+              type: string
+            progress:
+              type: number
+          required: [goalId]
+      required: [action, args]
+
+    DeleteGoal:
+      type: object
+      properties:
+        action:
+          const: delete_goal
+        args:
+          type: object
+          properties:
+            goalId:
+              type: string
+          required: [goalId]
+      required: [action, args]
+
+    PinGoal:
+      type: object
+      properties:
+        action:
+          const: pin_goal
+        args:
+          type: object
+          properties:
+            goalId:
+              type: string
+            pinState:
+              type: boolean
+          required: [goalId]
+      required: [action, args]
+
+    CreateMoneyGoal:
+      type: object
+      properties:
+        action:
+          const: create_money_goal
+        args:
+          type: object
+          properties:
+            targetAmount:
+              type: number
+            currentAmount:
+              type: number
+            currency:
+              type: string
+            targetDate:
+              type: string
+
+    EditMoneyGoal:
+      type: object
+      properties:
+        action:
+          const: edit_money_goal
+        args:
+          type: object
+          properties:
+            goalId:
+              type: string
+            targetAmount:
+              type: number
+            currentAmount:
+              type: number
+            currency:
+              type: string
+            targetDate:
+              type: string
+            progress:
+              type: number
+            pinned:
+              type: boolean
+          required: [goalId]
+      required: [action, args]
+
+    DeleteMoneyGoal:
+      type: object
+      properties:
+        action:
+          const: delete_money_goal
+        args:
+          type: object
+          properties:
+            goalId:
+              type: string
+          required: [goalId]
+      required: [action, args]
+
+    CreateTask:
+      type: object
+      properties:
+        action:
+          const: create_task
+        args:
+          type: object
+          properties:
+            goalId:
+              type: string
+            title:
+              type: string
+            date:
+              type: string
+            time:
+              type: string
+            reminderTime:
+              type: string
+              format: date-time
+            importance:
+              $ref: '#/components/schemas/Importance'
+          required: [goalId]
+      required: [action, args]
+
+    EditTask:
+      type: object
+      properties:
+        action:
+          const: edit_task
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+            goalId:
+              type: string
+            title:
+              type: string
+            importance:
+              $ref: '#/components/schemas/Importance'
+            reminderTime:
+              type: string
+              format: date-time
+          required: [taskId]
+      required: [action, args]
+
+    ToggleTaskCompletion:
+      type: object
+      properties:
+        action:
+          const: toggle_task_completion
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+            goalId:
+              type: string
+            isCompleted:
+              type: boolean
+          required: [taskId]
+      required: [action, args]
+
+    DeleteTask:
+      type: object
+      properties:
+        action:
+          const: delete_task
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+            goalId:
+              type: string
+          required: [taskId]
+      required: [action, args]
+
+    CreatePlannerTask:
+      type: object
+      properties:
+        action:
+          const: create_planner_task
+        args:
+          type: object
+          properties:
+            title:
+              type: string
+            date:
+              type: string
+            time:
+              type: string
+            importance:
+              $ref: '#/components/schemas/Importance'
+      required: [action]
+
+    EditPlannerTask:
+      type: object
+      properties:
+        action:
+          const: edit_planner_task
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+            title:
+              type: string
+            date:
+              type: string
+            time:
+              type: string
+            importance:
+              $ref: '#/components/schemas/Importance'
+          required: [taskId]
+      required: [action, args]
+
+    DuplicatePlannerTask:
+      type: object
+      properties:
+        action:
+          const: duplicate_planner_task
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+            targetDate:
+              type: string
+          required: [taskId]
+      required: [action, args]
+
+    TogglePlannerTaskCompletion:
+      type: object
+      properties:
+        action:
+          const: toggle_planner_task_completion
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+            completed:
+              type: boolean
+          required: [taskId]
+      required: [action, args]
+
+    DeletePlannerTask:
+      type: object
+      properties:
+        action:
+          const: delete_planner_task
+        args:
+          type: object
+          properties:
+            taskId:
+              type: string
+          required: [taskId]
+      required: [action, args]
+
+    Importance:
+      type: string
+      enum:
+        - low
+        - medium
+        - high
